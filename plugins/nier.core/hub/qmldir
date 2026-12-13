@@ -1,0 +1,15 @@
+singleton Theme 1.0 Theme.qml
+singleton Time 1.0 Time.qml
+singleton Battery 1.0 Battery.qml
+singleton Net 1.0 Net.qml
+singleton SysInfo 1.0 SysInfo.qml
+singleton MenuData 1.0 MenuData.qml
+Hub 1.0 Hub.qml
+NierPanel 1.0 NierPanel.qml
+YText 1.0 YText.qml
+SelectRow 1.0 SelectRow.qml
+SegBar 1.0 SegBar.qml
+MenuPage 1.0 MenuPage.qml
+SystemPage 1.0 SystemPage.qml
+PowerPage 1.0 PowerPage.qml
+Launcher 1.0 Launcher.qml

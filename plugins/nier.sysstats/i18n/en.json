@@ -1,0 +1,9 @@
+{
+  "cpu": "CPU",
+  "mem": "MEM",
+  "gpu": "GPU",
+  "vram": "VRAM",
+  "tooltip": "Processor %1%, memory %2 of %3 GiB",
+  "tooltipGpu": "Graphics card %1%, its memory %2 of %3 GiB",
+  "tooltipGpuOff": "The graphics card is asleep"
+}

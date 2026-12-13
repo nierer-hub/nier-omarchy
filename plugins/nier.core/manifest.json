@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nier.core",
+  "name": "NieR Core",
+  "version": "1.0.0",
+  "author": "RafailTn",
+  "description": "Draws the moving background marks and swaps the bar layout while a NieR theme is current",
+  "kinds": ["service"],
+  "keepLoaded": true,
+  "entryPoints": { "service": "Service.qml" }
+}

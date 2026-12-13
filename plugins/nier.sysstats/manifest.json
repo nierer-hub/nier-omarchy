@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nier.sysstats",
+  "name": "NieR System",
+  "version": "1.0.0",
+  "author": "RafailTn",
+  "description": "Processor, memory and graphics card readings",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "NieR System", "description": "Processor, memory and graphics card readings", "category": "NieR", "allowMultiple": false, "defaultSection": "left" }
+}

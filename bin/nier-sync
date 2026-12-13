@@ -1,0 +1,167 @@
+#!/bin/bash
+# Puts the bar layout that belongs to the current theme into
+# ~/.config/omarchy/shell.json: the NieR one while a theme with
+# [nier] enabled = "on" in its shell.toml is current, and the layout that was
+# there before under any other theme. Only the "bar" part of the file is
+# swapped; "plugins" gains, for the duration, any plugin of the user's that
+# their own bar was keeping switched on. Safe to run at any time; it does nothing when the right layout is
+# already in place.
+#
+# Usage: nier-sync [--force-off] [--status]
+#   --force-off  Put the user's own layout back whatever the theme (for uninstall).
+#   --status     Print which layout is in place and which one belongs.
+set -euo pipefail
+
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy"
+state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
+state_dir="$state_home/nier-omarchy"
+shell_json="$config_dir/shell.json"
+share_dir="$(dirname "$(dirname "$(readlink -f "$0")")")"
+default_layout="$share_dir/layouts/bar.nier.default.json"
+
+# The value of a key in the [nier] section of a shell.toml, or nothing.
+nier_option() {
+  [[ -r $1 ]] || return 0
+  awk -v key="$2" '
+    /^[[:space:]]*\[/ { in_section = ($0 ~ /^[[:space:]]*\[nier\]/) ; next }
+    in_section && $0 ~ "^[[:space:]]*" key "[[:space:]]*=" {
+      sub(/^[^=]*=[[:space:]]*/, ""); sub(/[[:space:]]*(#.*)?$/, ""); gsub(/["\047]/, ""); print; exit
+    }' "$1"
+}
+
+wanted_mode() {
+  local value
+  value=$(nier_option "$config_dir/shell.toml" enabled)
+  [[ -n $value ]] || value=$(nier_option "$state_home/omarchy/current/theme/shell.toml" enabled)
+  [[ $value == on ]] && echo nier || echo user
+}
+
+current_mode() {
+  local mode=user
+  [[ -r $state_dir/mode ]] && mode=$(<"$state_dir/mode")
+  [[ $mode == nier ]] && echo nier || echo user
+}
+
+# Rewrites shell.json through a jq program. Extra arguments go to jq.
+apply() {
+  local program="$1" target tmp
+  shift
+  target=$(readlink -f "$shell_json")
+  tmp=$(mktemp "$target.XXXXXX")
+  if ! jq -S "$@" "$program" "$target" >"$tmp" || ! jq -e '.bar.layout | type == "object"' "$tmp" >/dev/null; then
+    rm -f "$tmp"
+    echo "nier-sync: could not build the new shell.json; nothing was changed" >&2
+    exit 1
+  fi
+  chmod --reference="$target" "$tmp"
+  mv "$tmp" "$target"
+  omarchy-shell -q shell reloadConfig >/dev/null 2>&1 || true
+}
+
+# Replaces the "bar" part of shell.json with the JSON in the file given.
+write_bar() {
+  apply '.bar = $bar[0]' --slurpfile bar "$1"
+}
+
+# A plugin of the user's that is more than a bar widget (their own copy of the
+# Omarchy menu, say) is switched on only by sitting in their bar. While the
+# NieR bar is up it would go dark, and Super + Space with it. Such plugins are
+# listed under "plugins" for the duration, and taken off again on leaving.
+companions() {
+  local id manifest
+  jq -r '[.layout // {} | .[]? | .[]? | .id // empty] | unique | .[]' "$state_dir/bar.user.json" 2>/dev/null | while read -r id; do
+    [[ $id =~ ^[A-Za-z0-9._-]+$ && $id != omarchy.* && $id != nier.* ]] || continue
+    manifest="$config_dir/plugins/$id/manifest.json"
+    [[ -r $manifest ]] || continue
+    jq -e '(.kinds // []) - ["bar-widget"] | length > 0' "$manifest" >/dev/null 2>&1 && echo "$id"
+  done
+  return 0
+}
+
+keep_companions() {
+  local wanted missing
+  wanted=$(companions | jq -R . | jq -sc .)
+  missing=$(jq -c --argjson ids "$wanted" '$ids - [(.plugins // [])[] | .id] - [.bar.layout // {} | .[]? | .[]? | .id]' "$shell_json")
+  [[ $missing == "[]" ]] && return 0
+  jq -sc 'add | unique' <(echo "$missing") <(cat "$state_dir/plugins.added.json" 2>/dev/null || echo '[]') >"$state_dir/plugins.added.json.new"
+  mv "$state_dir/plugins.added.json.new" "$state_dir/plugins.added.json"
+  apply '.plugins = ((.plugins // []) + ($ids | map({ id: . })))' --argjson ids "$missing"
+}
+
+drop_companions() {
+  [[ -r $state_dir/plugins.added.json ]] || return 0
+  apply '.plugins = [(.plugins // [])[] | select(.id as $id | $ids[0] | index($id) | not)]' --slurpfile ids "$state_dir/plugins.added.json"
+  rm -f "$state_dir/plugins.added.json"
+}
+
+backup() {
+  mkdir -p "$state_dir/backups"
+  cp -p "$shell_json" "$state_dir/backups/shell.json.$(date +%s)"
+  # Keep the five newest.
+  ls -1t "$state_dir/backups"/shell.json.[0-9]* 2>/dev/null | tail -n +6 | xargs -r rm -f
+}
+
+enter_nier() {
+  backup
+  jq '.bar' "$shell_json" >"$state_dir/bar.user.json"
+  if ! jq -e '.layout | type == "object"' "$state_dir/bar.nier.json" >/dev/null 2>&1; then
+    # First time: start from the default layout, keeping the user's tray
+    # choices (which icons are pinned and hidden).
+    jq --slurpfile user "$state_dir/bar.user.json" '
+      ([$user[0].layout // {} | .[]? | .[]? | select(.id == "omarchy.tray")] | first) as $tray
+      | if $tray then .layout |= map_values(map(if .id == "omarchy.tray" then $tray else . end)) else . end
+    ' "$default_layout" >"$state_dir/bar.nier.json"
+  fi
+  write_bar "$state_dir/bar.nier.json"
+  echo nier >"$state_dir/mode"
+  keep_companions
+}
+
+leave_nier() {
+  if ! jq -e '.layout | type == "object"' "$state_dir/bar.user.json" >/dev/null 2>&1; then
+    echo "nier-sync: the saved layout $state_dir/bar.user.json is missing; leaving the bar as it is" >&2
+    echo "nier-sync: backups of shell.json are in $state_dir/backups" >&2
+    exit 1
+  fi
+  backup
+  # Keep whatever was rearranged while the NieR bar was up.
+  jq '.bar' "$shell_json" >"$state_dir/bar.nier.json"
+  write_bar "$state_dir/bar.user.json"
+  drop_companions
+  echo user >"$state_dir/mode"
+}
+
+force_off=false
+status=false
+for arg in "$@"; do
+  case $arg in
+    --force-off) force_off=true ;;
+    --status) status=true ;;
+    -h | --help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) ;;   # The theme-set hook passes the theme's name; the theme is read from disk instead.
+  esac
+done
+
+command -v jq >/dev/null || { echo "nier-sync: jq is needed" >&2; exit 1; }
+[[ -f $shell_json ]] || { echo "nier-sync: $shell_json does not exist" >&2; exit 0; }
+mkdir -p "$state_dir"
+
+exec 9>"$state_dir/lock"
+flock 9
+
+wanted=$(wanted_mode)
+$force_off && wanted=user
+current=$(current_mode)
+
+if $status; then
+  echo "in place: $current, belongs: $wanted"
+  exit 0
+fi
+
+if [[ $wanted == nier && $current == user ]]; then
+  enter_nier
+elif [[ $wanted == user && $current == nier ]]; then
+  leave_nier
+elif [[ $wanted == nier ]]; then
+  keep_companions
+fi

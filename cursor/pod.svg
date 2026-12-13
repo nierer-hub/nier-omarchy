@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72">
+  <!-- A pod with both arms hanging, bent at the elbow; the top of its cap, at 28,1, is the
+       hotspot. -->
+  <g transform="translate(-4 0)">
+    <!-- Arms, bent at the elbow, the elbows pointing right. -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 63 L15 68.5 M21 63 L18.5 71 M21 63 L23 70" stroke="#1e1d1a" stroke-width="4.5"/>
+      <path d="M21 45 L27 54 L21 62" stroke="#1e1d1a" stroke-width="10.5" stroke-linecap="butt"/>
+      <path d="M21 45 L27 54 L21 62" stroke="#dad4bb" stroke-width="7" stroke-linecap="butt"/>
+      <path d="M21 63 L15 68.5 M21 63 L18.5 71 M21 63 L23 70" stroke="#dad4bb" stroke-width="1.8"/>
+
+      <path d="M43 63 L37 68.5 M43 63 L40.5 71 M43 63 L45 70" stroke="#1e1d1a" stroke-width="4.5"/>
+      <path d="M43 45 L49 54 L43 62" stroke="#1e1d1a" stroke-width="10.5" stroke-linecap="butt"/>
+      <path d="M43 45 L49 54 L43 62" stroke="#dad4bb" stroke-width="7" stroke-linecap="butt"/>
+      <path d="M43 63 L37 68.5 M43 63 L40.5 71 M43 63 L45 70" stroke="#dad4bb" stroke-width="1.8"/>
+    </g>
+    <!-- Antenna. -->
+    <path d="M32 11 V6" stroke="#1e1d1a" stroke-width="3.5"/>
+    <rect x="29" y="1.2" width="6" height="6" rx="1.2" fill="#cd664d" stroke="#1e1d1a" stroke-width="2"/>
+    <!-- Hub under the body, with its rings. -->
+    <rect x="26" y="35" width="12" height="5" fill="#1e1d1a"/>
+    <rect x="15" y="38" width="34" height="9" rx="4" fill="#dad4bb" stroke="#1e1d1a" stroke-width="2.5"/>
+    <rect x="20" y="39" width="3" height="7" fill="#2b2a26"/><rect x="41" y="39" width="3" height="7" fill="#2b2a26"/>
+    <rect x="25" y="39" width="3" height="7" fill="#cd664d"/><rect x="36" y="39" width="3" height="7" fill="#cd664d"/>
+    <!-- Body: a tall box with its top corners cut. -->
+    <path d="M26 10 H38 L42 14 V36 H22 V14 Z" fill="#dad4bb" stroke="#1e1d1a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M37 12 L40 15 V35 H37 Z" fill="#b4af9a"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nier.workspaces",
+  "name": "NieR Workspaces",
+  "version": "1.0.0",
+  "author": "RafailTn",
+  "description": "Numbered workspaces with an inverted block on the current one",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "NieR Workspaces", "description": "Numbered workspaces with an inverted block on the current one", "category": "NieR", "allowMultiple": false, "defaultSection": "left" }
+}

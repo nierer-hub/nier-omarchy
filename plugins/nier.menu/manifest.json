@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nier.menu",
+  "name": "NieR Menu",
+  "version": "1.0.0",
+  "author": "RafailTn",
+  "description": "Opens the Omarchy menu",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "NieR Menu", "description": "Opens the Omarchy menu", "category": "NieR", "allowMultiple": false, "defaultSection": "left" }
+}

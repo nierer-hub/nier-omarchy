@@ -1,0 +1,34 @@
+{
+  "background": "opaque",
+  "position": "top",
+  "layout": {
+    "left": [
+      { "id": "nier.frame" },
+      { "id": "nier.menu" },
+      { "id": "omarchy.network" },
+      { "id": "omarchy.bluetooth" },
+      { "id": "omarchy.audio" },
+      { "id": "omarchy.mv7plus" },
+      { "id": "omarchy.system-update" },
+      { "id": "omarchy.keyboard-layout" },
+      { "id": "omarchy.camera" },
+      { "id": "omarchy.monitor" },
+      { "id": "omarchy.power" },
+      { "id": "omarchy.tray", "pinned": [], "hidden": [] }
+    ],
+    "centerBegin": [
+      { "id": "nier.workspaces" }
+    ],
+    "center": [
+      { "id": "omarchy.indicators" },
+      { "id": "nier.clock" }
+    ],
+    "centerEnd": [],
+    "right": [
+      { "id": "nier.sysstats" }
+    ],
+    "tray": [
+      { "id": "omarchy.agents" }
+    ]
+  }
+}

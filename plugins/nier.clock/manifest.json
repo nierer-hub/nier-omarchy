@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nier.clock",
+  "name": "NieR Clock",
+  "version": "1.0.0",
+  "author": "RafailTn",
+  "description": "Time and date",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "NieR Clock", "description": "Time and date", "category": "NieR", "allowMultiple": false, "defaultSection": "left" }
+}

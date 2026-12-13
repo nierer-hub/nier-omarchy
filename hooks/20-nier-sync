@@ -1,0 +1,6 @@
+#!/bin/bash
+# theme-set hook for the NieR theme: makes sure the bar layout matches the
+# theme just set. The nier.core plugin does the same the moment the theme
+# changes; this covers a shell that was not running at the time.
+sync="${XDG_DATA_HOME:-$HOME/.local/share}/nier-omarchy/bin/nier-sync"
+[[ -x $sync ]] && "$sync" "$@" >/dev/null 2>&1 || true
